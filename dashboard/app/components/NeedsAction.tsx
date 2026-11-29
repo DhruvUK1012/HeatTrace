@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { Worker } from "@/lib/types";
 import { STATUS_META } from "@/lib/status";
+import { compareHeat, degrees } from "@/lib/readings";
 
 interface Props {
   workers: Worker[];
@@ -21,7 +22,7 @@ export default function NeedsAction({ workers }: Props) {
     .filter((w) => w.status === "escalated" || w.status === "alert")
     .sort(
       (a, b) =>
-        STATUS_META[a.status].rank - STATUS_META[b.status].rank || b.wbgt - a.wbgt
+        STATUS_META[a.status].rank - STATUS_META[b.status].rank || compareHeat(b, a)
     );
   const offline = workers.filter((w) => w.status === "offline");
 
@@ -45,7 +46,7 @@ export default function NeedsAction({ workers }: Props) {
                 >
                   <div className="flex items-start justify-between gap-3">
                     <span className="text-5xl leading-none font-extrabold tabular-nums">
-                      {w.wbgt.toFixed(1)}°
+                      {degrees(w.wbgt)}
                     </span>
                     <span className="text-right text-sm font-semibold">
                       <span aria-hidden="true">{meta.icon} </span>

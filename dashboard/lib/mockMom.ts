@@ -12,6 +12,7 @@ const REST_AT = 32; // mock stand-in for the cloud's rest rule
 export function mockMom(date: string, zones: Zone[], now: number): MomRow[] {
   const rows: MomRow[] = [];
   for (const z of zones) {
+    if (z.max_wbgt === null) continue; // nobody reporting in this zone
     const rand = seeded(`${date}:${z.zone}`);
     for (let h = FIRST_HOUR; h <= LAST_HOUR; h++) {
       const hour_ts = sgtHourTs(date, h);

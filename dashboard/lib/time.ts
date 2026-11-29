@@ -1,6 +1,8 @@
 // Timestamps are Unix seconds, UTC. Display in Singapore time.
 
-export function timeAgo(ts: number, now: number | null): string {
+// ts is null for a worker whose hat has never reported.
+export function timeAgo(ts: number | null, now: number | null): string {
+  if (ts === null) return "never";
   if (now === null) return ""; // before the client clock is ready
   const diff = Math.max(0, now - ts);
   if (diff < 5) return "just now";

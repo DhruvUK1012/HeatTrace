@@ -16,20 +16,23 @@ export interface Worker {
   name: string;
   zone: string; // e.g. "Z3"
   buddy_id: string | null; // null if unpaired
-  wbgt: number; // estimated WBGT, °C
-  t_air: number; // air temperature, °C
-  rh: number; // relative humidity, %
+  // The next four are null for a worker whose hat has never reported.
+  wbgt: number | null; // estimated WBGT, °C
+  t_air: number | null; // air temperature, °C
+  rh: number | null; // relative humidity, %
   status: WorkerStatus; // computed by the cloud, never by the dashboard
-  last_seen: number; // Unix seconds
+  last_seen: number | null; // Unix seconds
 }
 
 // GET /zones (one row per zone)
 export interface Zone {
   zone: string;
-  avg_wbgt: number;
-  max_wbgt: number;
+  // The next three are null when no worker in the zone is reporting
+  // (worker_count is then 0).
+  avg_wbgt: number | null;
+  max_wbgt: number | null;
   worker_count: number;
-  band: ZoneBand; // computed by the cloud
+  band: ZoneBand | null; // computed by the cloud
 }
 
 // GET /alerts?since=<ts>

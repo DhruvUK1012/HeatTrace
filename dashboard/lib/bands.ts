@@ -29,3 +29,11 @@ export const BAND_META: Record<
     plate: "bg-critical text-white",
   },
 };
+
+// A zone with nobody reporting has no band: an unfilled plate, so it never
+// looks like a reading.
+export const NO_BAND_META = {
+  label: "No one reporting",
+  icon: "–",
+  plate: "bg-page text-concrete",
+};

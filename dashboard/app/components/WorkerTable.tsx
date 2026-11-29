@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Worker } from "@/lib/types";
 import { STATUS_META } from "@/lib/status";
+import { compareHeat, degrees, percent } from "@/lib/readings";
 import { timeAgo } from "@/lib/time";
 import Pill from "@/app/components/Pill";
 
@@ -26,10 +27,10 @@ export default function WorkerTable({ workers, now, hrefFor }: Props) {
     copy.sort((a, b) => {
       let v: number;
       if (sortKey === "wbgt") {
-        v = a.wbgt - b.wbgt;
+        v = compareHeat(a, b);
       } else {
         const r = STATUS_META[a.status].rank - STATUS_META[b.status].rank;
-        v = r !== 0 ? r : b.wbgt - a.wbgt; // hotter first within a status
+        v = r !== 0 ? r : compareHeat(b, a); // hotter first within a status
       }
       return asc ? v : -v;
     });
@@ -109,13 +110,13 @@ export default function WorkerTable({ workers, now, hrefFor }: Props) {
                   <Pill icon={meta.icon} label={meta.label} className={meta.pill} />
                 </td>
                 <td className="px-3 py-2 text-base font-extrabold tabular-nums">
-                  {w.wbgt.toFixed(1)}°
+                  {degrees(w.wbgt)}
                 </td>
                 <td className="hidden px-3 py-2 tabular-nums sm:table-cell">
-                  {w.t_air.toFixed(1)}°
+                  {degrees(w.t_air)}
                 </td>
                 <td className="hidden px-3 py-2 tabular-nums sm:table-cell">
-                  {w.rh}%
+                  {percent(w.rh)}
                 </td>
                 <td className="px-3 py-2 whitespace-nowrap text-concrete">
                   {timeAgo(w.last_seen, now)}

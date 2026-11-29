@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { useHistory, useWorkers } from "@/lib/hooks";
 import { useNow } from "@/lib/useNow";
 import { STATUS_META } from "@/lib/status";
+import { degrees, percent } from "@/lib/readings";
 import { timeAgo } from "@/lib/time";
 import Pill from "@/app/components/Pill";
 import WbgtChart, { WBGT_LIMIT } from "@/app/components/WbgtChart";
@@ -61,16 +62,16 @@ export default function WorkerDetail() {
             <div>
               <dt className="text-sm text-concrete">WBGT</dt>
               <dd className="text-4xl leading-none font-extrabold tabular-nums">
-                {worker.wbgt.toFixed(1)}°
+                {degrees(worker.wbgt)}
               </dd>
             </div>
             <div>
               <dt className="text-sm text-concrete">Air temperature</dt>
-              <dd className="text-2xl font-semibold tabular-nums">{worker.t_air.toFixed(1)}°</dd>
+              <dd className="text-2xl font-semibold tabular-nums">{degrees(worker.t_air)}</dd>
             </div>
             <div>
               <dt className="text-sm text-concrete">Humidity</dt>
-              <dd className="text-2xl font-semibold tabular-nums">{worker.rh}%</dd>
+              <dd className="text-2xl font-semibold tabular-nums">{percent(worker.rh)}</dd>
             </div>
             <div>
               <dt className="text-sm text-concrete">Last reading</dt>

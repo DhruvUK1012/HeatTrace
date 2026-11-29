@@ -15,7 +15,8 @@ export function mockMode(): boolean {
 // Only real JSON is passed through: a 2xx JSON body as is, and a 4xx JSON body
 // (for example an unknown worker) with its status. A 4xx that is not JSON
 // (API Gateway's HTML or text error pages) becomes a JSON { error } with the
-// same status. Everything else becomes a 502 with a JSON { error } body.
+// same status. Everything else becomes a 502 with a JSON { error } body that
+// carries the read API's own error message when it sent one.
 export async function proxy(path: string, init: RequestInit = {}): Promise<NextResponse> {
   const base = process.env.HT_API_URL;
   const key = process.env.HT_API_KEY;
@@ -49,12 +50,17 @@ export async function proxy(path: string, init: RequestInit = {}): Promise<NextR
         { status: res.status }
       );
     }
+    if (res.ok) {
+      return NextResponse.json(
+        { error: `Read API sent ${type || "an unlabelled body"} instead of JSON for ${path}.` },
+        { status: 502 }
+      );
+    }
+    // 5xx: keep read_api's own message (it names the bad table item and the
+    // Lambda request id), so the dashboard shows what actually went wrong.
+    const detail = await upstreamError(res, isJson);
     return NextResponse.json(
-      {
-        error: res.ok
-          ? `Read API sent ${type || "an unlabelled body"} instead of JSON for ${path}.`
-          : `Read API returned ${res.status} for ${path}.`,
-      },
+      { error: `Read API returned ${res.status} for ${path}${detail ? `: ${detail}` : "."}` },
       { status: 502 }
     );
   } catch (err) {
@@ -64,4 +70,21 @@ export async function proxy(path: string, init: RequestInit = {}): Promise<NextR
       { status: 502 }
     );
   }
+}
+
+// The { error } from a JSON error body, or a short slice of a text body
+// (API Gateway's own 5xx pages, such as "Internal Server Error").
+async function upstreamError(res: Response, isJson: boolean): Promise<string> {
+  const text = (await res.text()).trim();
+  if (isJson) {
+    try {
+      const body: unknown = JSON.parse(text);
+      if (body && typeof body === "object" && "error" in body && typeof body.error === "string") {
+        return body.error;
+      }
+    } catch {
+      // Labelled JSON but not parseable: show the raw text below.
+    }
+  }
+  return text.slice(0, 300);
 }

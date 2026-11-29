@@ -1,7 +1,8 @@
 "use client";
 
 import type { Zone } from "@/lib/types";
-import { BAND_META } from "@/lib/bands";
+import { BAND_META, NO_BAND_META } from "@/lib/bands";
+import { degrees } from "@/lib/readings";
 
 interface Props {
   zones: Zone[];
@@ -12,10 +13,15 @@ export default function ZoneGrid({ zones }: Props) {
   // between refreshes.
   const sorted = [...zones].sort((a, b) => a.zone.localeCompare(b.zone));
 
+  if (sorted.length === 0) {
+    return <p className="text-concrete">No zones reporting yet.</p>;
+  }
+
   return (
     <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
       {sorted.map((z) => {
-        const meta = BAND_META[z.band];
+        // band is null when nobody in the zone is reporting.
+        const meta = z.band ? BAND_META[z.band] : NO_BAND_META;
         return (
           <li
             key={z.zone}
@@ -29,15 +35,13 @@ export default function ZoneGrid({ zones }: Props) {
               </span>
             </div>
             <div className="mt-1 text-4xl leading-none font-extrabold tabular-nums">
-              {z.avg_wbgt.toFixed(1)}°
+              {degrees(z.avg_wbgt)}
             </div>
             <div className="mt-1 text-sm">Average WBGT</div>
             <div className="mt-3 flex justify-between border-t border-current/30 pt-2 text-sm">
               <span>
                 Max{" "}
-                <strong className="tabular-nums">
-                  {z.max_wbgt.toFixed(1)}°
-                </strong>
+                <strong className="tabular-nums">{degrees(z.max_wbgt)}</strong>
               </span>
               <span>
                 <strong className="tabular-nums">{z.worker_count}</strong>{" "}

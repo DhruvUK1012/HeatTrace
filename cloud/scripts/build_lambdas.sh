@@ -2,7 +2,7 @@
 # Package each Lambda with cloud/shared/ into cloud/dist/<name>.zip for console upload.
 # boto3 is provided by the Lambda Python runtime, so no dependencies are bundled.
 #
-#   cloud/scripts/build_lambdas.sh                 # all four
+#   cloud/scripts/build_lambdas.sh                 # all five
 #   cloud/scripts/build_lambdas.sh process_reading # just one
 set -euo pipefail
 
@@ -13,7 +13,7 @@ mkdir -p "$DIST"
 
 names=("$@")
 if [ ${#names[@]} -eq 0 ]; then
-  names=(process_reading ack_handler fetch_wind escalate)
+  names=(process_reading ack_handler fetch_wind escalate read_api)
 fi
 
 for name in "${names[@]}"; do

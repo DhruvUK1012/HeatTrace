@@ -134,7 +134,21 @@ AWS_REGION=ap-southeast-2 .venv/bin/python -m infra.seed_config      # WBGT cons
 ```
 **Check:** `ht_workers` has W01–W08 with names and `buddy_id`.
 
-## 10. End-to-end acceptance (guide Steps 3–4 "Done when")
+## 10. Dashboard read API (10 min)
+The dashboard's Next.js server calls this. Code: `cloud/lambdas/read_api/handler.py`.
+
+1. Make a key: any long random string, e.g. `python -c "import secrets; print(secrets.token_urlsafe(32))"`. Share it privately.
+2. **Lambda**: create or update **`ht_read_api`** like step 6 (Python 3.12, role `heattrace_lambda_role` or `ht-lambda-role`, handler `handler.handler`) with `cloud/dist/read_api.zip`. Timeout **10 s**, memory 256 MB. Environment variables: `IOT_ENDPOINT` and **`READ_API_KEY`** = the key. The Lambda refuses every request without a matching `x-api-key` header, and returns 500 if `READ_API_KEY` is unset.
+3. Give it a URL, either way works:
+   - **API Gateway → Create API → HTTP API** → integration Lambda `ht_read_api`, payload **2.0**, route **`ANY /{proxy+}`**, stage **`$default`** (auto-deploy). The URL is the *Invoke URL*.
+   - Or **Lambda → Configuration → Function URL → Create**, auth type **NONE** (the key check is in the code).
+4. Dashboard: in `dashboard/.env.local` and in Vercel's environment variables set `HT_API_URL` = the URL (no trailing slash), `HT_API_KEY` = the key, `HT_USE_MOCK=false`. In Vercel, set **Settings → Functions → Region** to **Sydney (`syd1`)**, next to the tables.
+
+**Check:** `curl -H "x-api-key: <key>" <url>/workers` returns a JSON list of workers. Without the header it returns 401.
+
+A 500 from the read API is deliberate: its `error` names what is wrong (a missing `READ_API_KEY`, payload format 1.0, or a table item missing a field) plus the Lambda request id to look up in CloudWatch. The dashboard shows that message as is. Workers seeded in step 9 whose hats have not reported yet come back with `wbgt`, `t_air`, `rh` and `last_seen` set to `null`, and the dashboard shows them as offline with dashes.
+
+## 11. End-to-end acceptance (guide Steps 3–4 "Done when")
 1. `python simulator/fake_hat.py --broker aws --workers 8 --spike W03`
    → the spike starts 60 s in, and the 6-sample rolling average crosses 32.0 within 1–5 samples, so an `ht_alerts` row `A-W03-…` appears about 70–110 s after start. The simulator prints `RECV {"alert": 1, "reason": "self"}` on W03 and the `buddy` message on W04. Its auto-ack 5–30 s later moves `ht_workers.W03.status` to `resting`.
 2. `python simulator/fake_hat.py --broker aws --workers 8 --spike W03 --no-ack`, then wait about 11 min

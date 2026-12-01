@@ -41,7 +41,7 @@ def test_normal_reading_is_stored(seed):
     out = send("W01", T0, 29.0, 1, zone="Z3")
     assert out["ok"] and out["action"] is None
     w = alerts.get_worker("W01")
-    assert w["status"] == "ok" and w["last_seen"] == T0 and w["name"] == "Lim Wei Ren"
+    assert w["status"] == "ok" and w["last_seen"] == T0 and w["name"] == "Dhruv Kadam"
     assert len(w["rolling"]) == 1
     r = db.table("readings").get_item(Key={"worker_id": "W01", "ts": T0})["Item"]
     assert int(r["expire_at"]) == T0 + 30 * 86400

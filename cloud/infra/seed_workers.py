@@ -17,7 +17,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 WORKERS = [
-    {"worker_id": "W01", "name": "Dhruv Kadam", "zone": "Z3", "buddy_id": "W02"},
+    {"worker_id": "W01", "name": "Lim Wei Ren", "zone": "Z3", "buddy_id": "W02"},
     {"worker_id": "W02", "name": "Tan Kah Meng", "zone": "Z3", "buddy_id": "W01"},
     {"worker_id": "W03", "name": "Muhammad Faizal", "zone": "Z2", "buddy_id": "W04"},
     {"worker_id": "W04", "name": "Rajesh Kumar", "zone": "Z2", "buddy_id": "W03"},
